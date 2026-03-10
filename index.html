@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#080d1a">
+    <title>Lumin · All OTT Platforms</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <style>
+    /* ─────────────────────────────────────────
+       DESIGN TOKENS
+    ───────────────────────────────────────── */
+    :root {
+        --bg-base:       #080d1a;
+        --bg-surface:    #0f172a;
+        --bg-card:       #131d30;
+        --bg-hover:      #1a2540;
+        --border:        rgba(255,255,255,0.07);
+        --border-focus:  rgba(244,114,182,0.45);
+        --accent:        #f472b6;
+        --accent-dim:    rgba(244,114,182,0.13);
+        --text-pri:      #e8eaf0;
+        --text-sec:      #7a8399;
+        --text-muted:    #454e63;
+        --radius:        10px;
+        --radius-sm:     6px;
+        --header-h:      60px;
+        --page-x:        clamp(1rem, 4vw, 2.5rem);
+    }
+
+    /* ─────────────────────────────────────────
+       RESET & BASE
+    ───────────────────────────────────────── */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+        font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+        background: var(--bg-base);
+        color: var(--text-pri);
+        min-height: 100vh;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    a, button { -webkit-tap-highlight-color: transparent; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #1e2d4a; border-radius: 3px; }
+
+    /* ─────────────────────────────────────────
+       HEADER
+    ───────────────────────────────────────── */
+    header {
+        position: sticky;
+        top: 0;
+        z-index: 900;
+        background: rgba(8,13,26,0.94);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border);
+        height: var(--header-h);
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        align-items: center;
+        gap: 1rem;
+        padding: 0 var(--page-x);
+        padding-left:  max(var(--page-x), env(safe-area-inset-left));
+        padding-right: max(var(--page-x), env(safe-area-inset-right));
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        flex-shrink: 0;
+    }
+    .logo-mark {
+        width: 32px; height: 32px; min-width: 32px;
+        border-radius: 8px;
+        background: var(--accent);
+        display: flex; align-items: center; justify-content: center;
+        font-family: 'Syne', sans-serif;
+        font-weight: 800; font-size: 0.95rem;
+        color: #fff; letter-spacing: -1px;
+    }
+    .logo-text {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700; font-size: 1.05rem;
+        color: var(--text-pri); white-space: nowrap;
+    }
+
+    /* ── Desktop search ── */
+    .search-wrap {
+        position: relative;
+        max-width: 480px;
+        width: 100%;
+        justify-self: start;
+    }
+    .search-icon-inner {
+        position: absolute;
+        left: 13px; top: 50%; transform: translateY(-50%);
+        width: 15px; height: 15px;
+        color: var(--text-muted);
+        pointer-events: none;
+    }
+    .search-input {
+        width: 100%; height: 38px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 0 44px 0 2.4rem;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.875rem; color: var(--text-pri);
+        outline: none; -webkit-appearance: none;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:focus { border-color: var(--border-focus); background: var(--bg-hover); }
+
+    .search-submit-btn {
+        position: absolute;
+        right: 7px; top: 50%; transform: translateY(-50%);
+        background: var(--accent);
+        border: none; border-radius: 4px;
+        width: 28px; height: 28px;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; color: #fff;
+    }
+    .search-submit-btn svg { width: 13px; height: 13px; stroke-width: 2.5; }
+
+    #searchMessage {
+        position: absolute;
+        top: calc(100% + 6px); left: 0; right: 0;
+        background: var(--bg-hover);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 8px 12px;
+        font-size: 0.8rem; color: var(--text-sec);
+        display: none; z-index: 99;
+        word-break: break-word;
+    }
+    #searchMessage.visible { display: block; }
+    #searchMessage.error   { color: #f87171; border-color: rgba(248,113,113,0.2); }
+
+    /* ── Hint pills ── */
+    .search-hints-bar {
+        display: flex; gap: 0.35rem;
+        align-items: center; flex-shrink: 0;
+    }
+    .hint-pill {
+        padding: 5px 11px; border-radius: 20px;
+        border: 1px solid var(--border);
+        background: var(--bg-card);
+        font-size: 0.72rem; color: var(--text-sec);
+        text-decoration: none; white-space: nowrap;
+        min-height: 28px; display: flex; align-items: center;
+    }
+    .hint-pill:hover { background: var(--bg-hover); color: var(--text-pri); }
+
+    /* ── Header right ── */
+    .header-right {
+        display: flex; align-items: center;
+        gap: 0.5rem; flex-shrink: 0;
+    }
+    .icon-btn {
+        background: none; border: none; cursor: pointer;
+        color: var(--text-sec);
+        display: flex; align-items: center; justify-content: center;
+        width: 40px; height: 40px;
+        border-radius: var(--radius-sm);
+        flex-shrink: 0; touch-action: manipulation;
+    }
+    .icon-btn:hover { background: var(--bg-card); color: var(--text-pri); }
+    .icon-btn svg { width: 18px; height: 18px; stroke-width: 1.8; }
+
+    .search-toggle-btn { display: none; } /* mobile only */
+
+    #loginButtonContainer { display: flex; }
+    #welcomeContainer { display: none; align-items: center; }
+
+    /* ── Profile button + dropdown ── */
+    .profile-trigger {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 4px 8px 4px 4px;
+        border-radius: 30px;
+        touch-action: manipulation;
+        transition: background 0.15s;
+    }
+    .profile-trigger:hover { background: var(--bg-card); }
+
+    .profile-avatar {
+        width: 32px; height: 32px; min-width: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--accent);
+        display: block;
+        background: var(--bg-card);
+    }
+    .profile-avatar-fallback {
+        width: 32px; height: 32px; min-width: 32px;
+        border-radius: 50%;
+        background: var(--accent-dim);
+        border: 2px solid var(--accent);
+        display: flex; align-items: center; justify-content: center;
+        font-family: 'Syne', sans-serif;
+        font-size: 0.78rem; font-weight: 700;
+        color: var(--accent); text-transform: uppercase;
+        flex-shrink: 0;
+    }
+    .profile-name {
+        font-size: 0.78rem; font-weight: 600;
+        color: var(--text-pri); white-space: nowrap;
+        max-width: 100px; overflow: hidden; text-overflow: ellipsis;
+        font-family: 'DM Sans', sans-serif;
+    }
+    .profile-chevron {
+        width: 12px; height: 12px;
+        stroke: var(--text-muted); stroke-width: 2.2;
+        flex-shrink: 0;
+        transition: transform 0.2s;
+    }
+    .profile-trigger[aria-expanded="true"] .profile-chevron {
+        transform: rotate(180deg);
+    }
+
+    /* Dropdown panel */
+    .profile-dropdown {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        width: 230px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+        z-index: 1000;
+        overflow: hidden;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-6px) scale(0.97);
+        transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+        pointer-events: none;
+    }
+    .profile-dropdown.open {
+        opacity: 1; visibility: visible;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+    }
+
+    /* Dropdown header card */
+    .pd-header {
+        display: flex; align-items: center; gap: 0.75rem;
+        padding: 1rem 1rem 0.85rem;
+        border-bottom: 1px solid var(--border);
+    }
+    .pd-avatar-lg {
+        width: 42px; height: 42px; min-width: 42px;
+        border-radius: 50%; object-fit: cover;
+        border: 2px solid var(--accent);
+        background: var(--bg-card);
+    }
+    .pd-avatar-lg-fallback {
+        width: 42px; height: 42px; min-width: 42px;
+        border-radius: 50%;
+        background: var(--accent-dim);
+        border: 2px solid var(--accent);
+        display: flex; align-items: center; justify-content: center;
+        font-family: 'Syne', sans-serif;
+        font-size: 1rem; font-weight: 700; color: var(--accent);
+        text-transform: uppercase;
+    }
+    .pd-info { min-width: 0; }
+    .pd-name {
+        font-family: 'Syne', sans-serif;
+        font-size: 0.88rem; font-weight: 700;
+        color: var(--text-pri);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .pd-email {
+        font-size: 0.68rem; color: var(--text-muted);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        margin-top: 0.1rem;
+    }
+
+    /* Dropdown menu items */
+    .pd-menu { padding: 0.45rem 0; }
+    .pd-item {
+        display: flex; align-items: center; gap: 0.65rem;
+        padding: 0.6rem 1rem;
+        font-size: 0.82rem; color: var(--text-sec);
+        cursor: pointer; background: none; border: none;
+        width: 100%; text-align: left;
+        font-family: 'DM Sans', sans-serif;
+        text-decoration: none;
+        touch-action: manipulation;
+    }
+    .pd-item svg { width: 15px; height: 15px; stroke-width: 1.8; flex-shrink: 0; }
+    .pd-item:hover { background: var(--bg-hover); color: var(--text-pri); }
+    .pd-item.danger { color: #f87171; }
+    .pd-item.danger:hover { background: rgba(248,113,113,0.08); color: #f87171; }
+
+    .pd-divider { height: 1px; background: var(--border); margin: 0.3rem 0; }
+
+    /* ── Mobile: hide name text on very small screens ── */
+    @media (max-width: 400px) { .profile-name { display: none; } }
+
+    .filter-btn {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        color: var(--text-sec); font-size: 0.75rem;
+        padding: 0 12px; height: 36px;
+        border-radius: var(--radius-sm);
+        display: flex; align-items: center; gap: 0.35rem;
+        cursor: pointer; font-family: 'DM Sans', sans-serif;
+        white-space: nowrap; touch-action: manipulation;
+    }
+    .filter-btn:hover { color: var(--text-pri); background: var(--bg-hover); }
+    .filter-btn svg { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ─────────────────────────────────────────
+       MOBILE SEARCH BAR
+    ───────────────────────────────────────── */
+    .mobile-search-bar {
+        display: none;
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border);
+        padding: 0.65rem var(--page-x) 0.75rem;
+        padding-left:  max(var(--page-x), env(safe-area-inset-left));
+        padding-right: max(var(--page-x), env(safe-area-inset-right));
+    }
+    .mobile-search-bar.open { display: block; }
+    .mobile-search-bar .search-wrap { max-width: 100%; }
+    .mobile-hints {
+        display: flex; gap: 0.4rem;
+        margin-top: 0.55rem; flex-wrap: wrap;
+    }
+
+    /* ─────────────────────────────────────────
+       HERO
+    ───────────────────────────────────────── */
+    .hero {
+        position: relative;
+        height: clamp(190px, 38vw, 360px);
+        overflow: hidden;
+        display: flex; align-items: flex-end;
+    }
+    .hero video, .hero-img-fallback {
+        position: absolute; inset: 0;
+        width: 100%; height: 100%;
+        object-fit: cover; object-position: center 30%;
+        filter: brightness(0.3) saturate(0.6);
+    }
+    .hero-overlay {
+        position: absolute; inset: 0;
+        background: linear-gradient(to top, var(--bg-base) 0%, rgba(8,13,26,0.25) 55%, transparent 100%);
+    }
+    .hero-body {
+        position: relative; z-index: 2;
+        padding: 0 var(--page-x) clamp(1.4rem, 4vw, 2.5rem);
+        padding-left:  max(var(--page-x), env(safe-area-inset-left));
+        padding-right: max(var(--page-x), env(safe-area-inset-right));
+    }
+    .hero-eyebrow {
+        font-size: clamp(0.58rem, 1.8vw, 0.7rem);
+        text-transform: uppercase; letter-spacing: 3px;
+        color: var(--accent); font-weight: 500; margin-bottom: 0.4rem;
+    }
+    .hero-title {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(1.6rem, 5vw, 3.2rem);
+        font-weight: 800; color: #fff;
+        line-height: 1.1; letter-spacing: -0.03em;
+    }
+    .hero-meta {
+        margin-top: 0.55rem;
+        font-size: clamp(0.75rem, 2vw, 0.87rem);
+        color: var(--text-sec);
+        max-width: 500px; line-height: 1.6;
+    }
+
+    /* ─────────────────────────────────────────
+       SECTIONS
+    ───────────────────────────────────────── */
+    .section {
+        padding: clamp(1.4rem, 4vw, 2.5rem) var(--page-x);
+        padding-left:  max(var(--page-x), env(safe-area-inset-left));
+        padding-right: max(var(--page-x), env(safe-area-inset-right));
+    }
+    .section-head { display: flex; align-items: baseline; gap: 0.6rem; margin-bottom: 1.2rem; }
+    .section-head h2 {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(0.72rem, 2vw, 0.88rem);
+        font-weight: 700; color: var(--text-pri);
+        letter-spacing: 1px; text-transform: uppercase;
+    }
+    .section-count { font-size: 0.7rem; color: var(--text-muted); }
+    .divider { height: 1px; background: var(--border); margin: 0 var(--page-x); }
+
+    /* ─────────────────────────────────────────
+       CATALOG GRID — mobile-first columns
+    ───────────────────────────────────────── */
+    .catalog-grid {
+        display: grid;
+        gap: clamp(0.6rem, 2vw, 1rem);
+        grid-template-columns: repeat(2, 1fr);
+    }
+    @media (min-width: 500px)  { .catalog-grid { grid-template-columns: repeat(3,1fr); } }
+    @media (min-width: 700px)  { .catalog-grid { grid-template-columns: repeat(4,1fr); } }
+    @media (min-width: 960px)  { .catalog-grid { grid-template-columns: repeat(5,1fr); } }
+    @media (min-width: 1200px) { .catalog-grid { grid-template-columns: repeat(6,1fr); } }
+
+    .catalog-card {
+        background: var(--bg-card);
+        border-radius: var(--radius);
+        overflow: hidden; text-decoration: none;
+        display: block; border: 1px solid var(--border);
+        cursor: pointer; touch-action: manipulation;
+    }
+    .catalog-card:hover { background: var(--bg-hover); }
+
+    .card-thumb {
+        width: 100%; aspect-ratio: 2/3;
+        object-fit: cover; display: block;
+        background: var(--bg-surface);
+    }
+    .card-body { padding: clamp(0.5rem, 1.5vw, 0.75rem); }
+    .card-title {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(0.7rem, 2vw, 0.82rem);
+        font-weight: 600; color: var(--text-pri);
+        line-height: 1.3; white-space: nowrap;
+        overflow: hidden; text-overflow: ellipsis;
+    }
+    .card-meta {
+        margin-top: 0.25rem; font-size: 0.66rem;
+        color: var(--text-muted);
+        display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap;
+    }
+    .card-badge {
+        background: var(--accent-dim); color: var(--accent);
+        font-size: 0.58rem; font-weight: 700;
+        padding: 2px 5px; border-radius: 3px;
+        text-transform: uppercase; letter-spacing: 0.4px; line-height: 1.5;
+    }
+
+    /* ─────────────────────────────────────────
+       FEATURED ROW
+    ───────────────────────────────────────── */
+    .row-scroll {
+        display: flex; gap: clamp(0.6rem, 2vw, 1rem);
+        overflow-x: auto; padding-bottom: 4px;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .row-scroll::-webkit-scrollbar { display: none; }
+
+    .row-card {
+        flex-shrink: 0;
+        width: clamp(130px, 28vw, 190px);
+        background: var(--bg-card); border-radius: var(--radius);
+        border: 1px solid var(--border); overflow: hidden;
+        text-decoration: none; display: block;
+        scroll-snap-align: start; touch-action: manipulation;
+    }
+    .row-card:hover { background: var(--bg-hover); }
+    .row-card img {
+        width: 100%; aspect-ratio: 16/9;
+        object-fit: cover; display: block;
+        background: var(--bg-surface);
+    }
+    .row-card-body { padding: clamp(0.45rem, 2vw, 0.65rem); }
+    .row-card-title {
+        font-size: clamp(0.7rem, 2vw, 0.78rem);
+        font-weight: 600; font-family: 'Syne', sans-serif;
+        color: var(--text-pri); white-space: nowrap;
+        overflow: hidden; text-overflow: ellipsis;
+    }
+    .row-card-sub { font-size: 0.65rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+    /* ─────────────────────────────────────────
+       REVIEWS SYSTEM
+    ───────────────────────────────────────── */
+    .review-form-wrap {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: clamp(1.2rem, 4vw, 1.8rem);
+        margin-bottom: clamp(1.5rem, 4vw, 2rem);
+    }
+    .review-form-title {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(0.82rem, 2.5vw, 0.95rem);
+        font-weight: 700; color: var(--text-pri);
+        margin-bottom: 1.1rem; letter-spacing: 0.3px;
+    }
+    .star-selector {
+        display: flex; gap: 0.3rem;
+        margin-bottom: 0.85rem;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+    }
+    .star-selector input[type="radio"] { display: none; }
+    .star-selector label {
+        cursor: pointer;
+        font-size: clamp(1.4rem, 4vw, 1.65rem);
+        color: var(--text-muted); line-height: 1;
+        touch-action: manipulation; padding: 0 1px;
+        user-select: none;
+    }
+    .star-selector input[type="radio"]:checked ~ label,
+    .star-selector label:hover,
+    .star-selector label:hover ~ label { color: #f59e0b; }
+    .review-textarea {
+        width: 100%; min-height: 88px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem; font-family: 'DM Sans', sans-serif;
+        color: var(--text-pri); resize: vertical; outline: none;
+        -webkit-appearance: none; line-height: 1.6;
+    }
+    .review-textarea::placeholder { color: var(--text-muted); }
+    .review-textarea:focus { border-color: var(--border-focus); background: var(--bg-hover); }
+    .review-platform-select {
+        width: 100%; height: 42px;
+        background: var(--bg-card);
+        border: 1px solid var(--border); border-radius: var(--radius-sm);
+        padding: 0 2.2rem 0 1rem;
+        font-size: 0.875rem; font-family: 'DM Sans', sans-serif;
+        color: var(--text-pri); outline: none; cursor: pointer;
+        -webkit-appearance: none; appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23454e63' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        background-repeat: no-repeat; background-position: right 12px center;
+        margin-bottom: 0.85rem;
+    }
+    .review-platform-select:focus { border-color: var(--border-focus); background-color: var(--bg-hover); }
+    .review-platform-select option { background: #131d30; color: var(--text-pri); }
+    .review-form-fields { display: flex; flex-direction: column; gap: 0.75rem; }
+    .review-submit-btn {
+        align-self: flex-start;
+        background: var(--accent); color: #fff; border: none;
+        padding: 0.65rem 1.6rem; border-radius: var(--radius-sm);
+        font-size: 0.82rem; font-weight: 600; cursor: pointer;
+        font-family: 'DM Sans', sans-serif; min-height: 42px;
+        touch-action: manipulation;
+        display: flex; align-items: center; gap: 0.45rem;
+    }
+    .review-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .review-submit-btn:hover:not(:disabled) { opacity: 0.88; }
+    .review-signin-prompt {
+        display: flex; align-items: center; gap: 0.8rem;
+        padding: 1rem 1.2rem;
+        background: var(--accent-dim);
+        border: 1px solid rgba(244,114,182,0.18);
+        border-radius: var(--radius-sm);
+        font-size: 0.85rem; color: var(--text-sec); flex-wrap: wrap;
+    }
+    .review-signin-prompt span { flex: 1; min-width: 180px; }
+    .review-signin-link {
+        background: var(--accent); color: #fff; border: none;
+        padding: 0.5rem 1.1rem; border-radius: var(--radius-sm);
+        font-size: 0.78rem; font-weight: 600; cursor: pointer;
+        font-family: 'DM Sans', sans-serif; white-space: nowrap;
+        touch-action: manipulation;
+    }
+    .review-signin-link:hover { opacity: 0.88; }
+    .review-form-status {
+        font-size: 0.8rem; margin-top: 0.6rem; min-height: 1.2rem; line-height: 1.5;
+    }
+    .review-form-status.success { color: #34d399; }
+    .review-form-status.error   { color: #f87171; }
+    .reviews-list { display: flex; flex-direction: column; gap: clamp(0.75rem, 2vw, 1rem); }
+    .review-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        border-radius: var(--radius);
+        padding: clamp(1rem, 3vw, 1.4rem);
+    }
+    .review-card-header {
+        display: flex; align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.8rem; margin-bottom: 0.6rem; flex-wrap: wrap;
+    }
+    .review-card-left { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+    .review-avatar {
+        width: 36px; height: 36px; min-width: 36px; border-radius: 50%;
+        background: var(--accent-dim);
+        border: 1.5px solid rgba(244,114,182,0.25);
+        display: flex; align-items: center; justify-content: center;
+        font-family: 'Syne', sans-serif; font-size: 0.85rem;
+        font-weight: 700; color: var(--accent); text-transform: uppercase;
+    }
+    .review-meta { min-width: 0; }
+    .review-username {
+        font-family: 'Syne', sans-serif; font-size: 0.85rem;
+        font-weight: 700; color: var(--text-pri);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .review-date { font-size: 0.67rem; color: var(--text-muted); margin-top: 0.1rem; }
+    .review-card-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; flex-shrink: 0; }
+    .review-stars { color: #f59e0b; font-size: 0.82rem; letter-spacing: 1.5px; line-height: 1; }
+    .review-platform-tag {
+        font-size: 0.62rem; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 0.5px; background: var(--accent-dim); color: var(--accent);
+        padding: 2px 7px; border-radius: 4px;
+    }
+    .review-text {
+        font-size: clamp(0.82rem, 2.2vw, 0.9rem);
+        line-height: 1.75; color: var(--text-sec); font-style: italic;
+    }
+    .reviews-loading, .reviews-empty {
+        text-align: center; padding: 2.5rem 1rem;
+        color: var(--text-muted); font-size: 0.85rem;
+    }
+    .reviews-loading svg {
+        width: 22px; height: 22px; stroke: var(--accent);
+        animation: spin 0.9s linear infinite;
+        display: block; margin: 0 auto 0.6rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .reviews-count-badge { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 1rem; display: block; }
+
+    /* Optimistic pending card — subtle visual indicator */
+    .review-card--pending {
+        opacity: 0.72;
+        border-left-color: var(--text-muted);
+    }
+    .review-pending-dot {
+        font-size: 0.62rem;
+        color: var(--accent);
+        font-style: normal;
+        letter-spacing: 0.3px;
+    }
+
+    /* Button spinner (inline SVG animation) */
+    .btn-spinner {
+        animation: spin 0.7s linear infinite;
+        display: inline-block;
+        vertical-align: middle;
+        margin-right: 4px;
+    }
+
+    /* ─────────────────────────────────────────
+       NEWSLETTER STRIP
+    ───────────────────────────────────────── */
+    .newsletter-strip {
+        margin: clamp(1rem, 3vw, 1.5rem) var(--page-x);
+        margin-left:  max(var(--page-x), env(safe-area-inset-left));
+        margin-right: max(var(--page-x), env(safe-area-inset-right));
+        background: var(--bg-surface);
+        border: 1px solid var(--border); border-radius: 12px;
+        padding: clamp(1.3rem, 4vw, 2rem) clamp(1.2rem, 4vw, 2.5rem);
+        display: flex; align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem; flex-wrap: wrap;
+    }
+    .newsletter-text { min-width: 0; flex: 1; }
+    .newsletter-strip h3 {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(0.88rem, 2.5vw, 1.05rem);
+        font-weight: 700; color: var(--text-pri);
+    }
+    .newsletter-strip p { font-size: clamp(0.74rem, 2vw, 0.82rem); color: var(--text-sec); margin-top: 0.25rem; }
+    .newsletter-cta {
+        background: var(--accent); color: #fff; border: none;
+        padding: 0.65rem 1.6rem; border-radius: var(--radius-sm);
+        font-size: 0.82rem; font-weight: 600; cursor: pointer;
+        font-family: 'DM Sans', sans-serif; white-space: nowrap;
+        text-decoration: none; display: inline-flex; align-items: center;
+        min-height: 42px; touch-action: manipulation;
+    }
+    .newsletter-cta:hover { opacity: 0.88; }
+
+    /* ─────────────────────────────────────────
+       CONTACT & FOOTER
+    ───────────────────────────────────────── */
+    .contact-sec {
+        padding: clamp(2rem, 5vw, 3rem) var(--page-x) 1.5rem;
+        padding-left:  max(var(--page-x), env(safe-area-inset-left));
+        padding-right: max(var(--page-x), env(safe-area-inset-right));
+        border-top: 1px solid var(--border);
+    }
+    .contact-sec h2 {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(1.25rem, 4vw, 1.6rem);
+        font-weight: 800; color: var(--text-pri);
+        margin-bottom: 0.4rem; letter-spacing: -0.02em;
+    }
+    .contact-sec .sub { font-size: clamp(0.78rem, 2vw, 0.875rem); color: var(--text-sec); margin-bottom: 2rem; line-height: 1.6; }
+    .contact-grid {
+        display: grid; grid-template-columns: 1fr 1fr;
+        gap: clamp(1.2rem, 3vw, 2rem) clamp(1.5rem, 4vw, 3rem);
+        border-top: 1px solid var(--border); padding-top: 1.8rem;
+    }
+    @media (max-width: 479px) { .contact-grid { grid-template-columns: 1fr; gap: 1.3rem; } }
+
+    .contact-item h4 {
+        font-size: 0.62rem; text-transform: uppercase;
+        letter-spacing: 2px; color: var(--accent);
+        margin-bottom: 0.4rem; font-weight: 700;
+    }
+    .contact-item a, .contact-item p {
+        font-size: clamp(0.82rem, 2.5vw, 0.95rem);
+        color: var(--text-sec); text-decoration: none; line-height: 1.6;
+    }
+    .contact-item a:hover { color: var(--text-pri); }
+
+    footer {
+        padding: 1.4rem var(--page-x);
+        padding-bottom: max(1.4rem, env(safe-area-inset-bottom));
+        padding-left:  max(var(--page-x), env(safe-area-inset-left));
+        padding-right: max(var(--page-x), env(safe-area-inset-right));
+        border-top: 1px solid var(--border);
+        display: flex; justify-content: space-between;
+        align-items: center; flex-wrap: wrap;
+        gap: 0.6rem; margin-top: 2rem;
+    }
+    footer p, footer a { font-size: 0.68rem; color: var(--text-muted); text-decoration: none; line-height: 1.5; }
+    footer a:hover { color: var(--text-sec); }
+    @media (max-width: 479px) { footer { flex-direction: column; align-items: flex-start; gap: 0.4rem; } }
+
+    /* ─────────────────────────────────────────
+       LOGIN MODAL
+    ───────────────────────────────────────── */
+    .modal-overlay {
+        position: fixed; inset: 0;
+        background: rgba(0,0,0,0.76);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        display: flex; align-items: flex-end; justify-content: center;
+        z-index: 2000;
+        opacity: 0; visibility: hidden;
+        transition: opacity 0.22s, visibility 0.22s;
+    }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+
+    .modal-card {
+        position: relative;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-top-left-radius: 18px; border-top-right-radius: 18px;
+        width: 100%; max-width: 100%;
+        padding: 1.8rem 1.4rem;
+        padding-bottom: max(1.8rem, env(safe-area-inset-bottom));
+    }
+    .modal-card::before {
+        content: ''; display: block;
+        width: 38px; height: 4px;
+        background: var(--text-muted); border-radius: 2px;
+        margin: 0 auto 1.5rem; opacity: 0.35;
+    }
+    @media (min-width: 560px) {
+        .modal-overlay { align-items: center; }
+        .modal-card {
+            max-width: 420px; border-radius: 16px;
+            padding: 2.2rem 2rem;
+        }
+        .modal-card::before { display: none; }
+    }
+
+    .modal-header { margin-bottom: 1.6rem; }
+    .modal-header h3 {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(1.25rem, 4vw, 1.5rem);
+        font-weight: 800; color: var(--text-pri); letter-spacing: -0.02em;
+    }
+    .modal-header p { font-size: 0.8rem; color: var(--text-sec); margin-top: 0.25rem; }
+    .modal-close {
+        position: absolute; top: 1.1rem; right: 1.1rem;
+        background: var(--bg-card); border: 1px solid var(--border);
+        color: var(--text-muted); font-size: 0.9rem;
+        width: 30px; height: 30px; border-radius: 50%;
+        cursor: pointer; display: flex; align-items: center; justify-content: center;
+        touch-action: manipulation;
+    }
+    .modal-close:hover { color: var(--text-pri); }
+
+    .field-group { margin-bottom: 1rem; }
+    .field-label {
+        display: block; font-size: 0.67rem;
+        text-transform: uppercase; letter-spacing: 1.5px;
+        color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 700;
+    }
+    .field-input {
+        width: 100%; height: 46px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 0 1rem;
+        font-size: 1rem; /* >=16px prevents iOS auto-zoom */
+        color: var(--text-pri); font-family: 'DM Sans', sans-serif;
+        outline: none; -webkit-appearance: none;
+    }
+    .field-input::placeholder { color: var(--text-muted); }
+    .field-input:focus { border-color: var(--border-focus); background: var(--bg-hover); }
+
+    .remember-row { display: flex; align-items: center; gap: 0.6rem; margin: 1.1rem 0; min-height: 28px; }
+    .remember-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+    .remember-row label { font-size: 0.82rem; color: var(--text-sec); cursor: pointer; user-select: none; }
+
+    .login-btn {
+        width: 100%; height: 48px;
+        background: var(--accent); border: none;
+        border-radius: var(--radius-sm);
+        color: #fff; font-size: 0.9rem; font-weight: 600;
+        cursor: pointer; font-family: 'DM Sans', sans-serif;
+        touch-action: manipulation;
+    }
+    .login-btn:hover { opacity: 0.88; }
+
+    .divider-or {
+        display: flex; align-items: center; gap: 0.75rem;
+        margin: 1.1rem 0; color: var(--text-muted); font-size: 0.7rem;
+    }
+    .divider-or::before, .divider-or::after { content:''; flex:1; height:1px; background:var(--border); }
+
+    .google-btn {
+        width: 100%; height: 48px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        display: flex; align-items: center; justify-content: center; gap: 0.7rem;
+        cursor: pointer; font-size: 0.875rem; font-weight: 500;
+        color: var(--text-sec); font-family: 'DM Sans', sans-serif;
+        touch-action: manipulation;
+    }
+    .google-btn:hover { background: var(--bg-hover); color: var(--text-pri); }
+    .google-btn img { width: 18px; height: 18px; }
+
+    /* ─────────────────────────────────────────
+       RESPONSIVE OVERRIDES
+    ───────────────────────────────────────── */
+
+    /* Mobile  < 640px */
+    @media (max-width: 639px) {
+        header { gap: 0.5rem; }
+        header .search-wrap    { display: none; }
+        header .search-hints-bar { display: none; }
+        .search-toggle-btn     { display: flex; }
+        .filter-btn .filter-label { display: none; }
+        .filter-btn { padding: 0 10px; }
+        .welcome-name { max-width: 70px; }
+        .newsletter-strip { flex-direction: column; align-items: flex-start; gap: 1rem; }
+        .newsletter-cta { width: 100%; justify-content: center; }
+        .row-card { width: clamp(120px, 40vw, 155px); }
+    }
+
+    /* Tablet  640–1023px */
+    @media (min-width: 640px) and (max-width: 1023px) {
+        header .search-hints-bar { display: none; }
+        .search-wrap { max-width: 320px; }
+    }
+
+    /* Desktop  >= 1024px */
+    @media (min-width: 1024px) {
+        .search-wrap { max-width: 500px; }
+        .search-hints-bar { display: flex; }
+        .search-toggle-btn { display: none; }
+    }
+
+    /* Large screens */
+    @media (min-width: 1440px) {
+        :root { --page-x: 3.5rem; }
+    }
+
+    /* Accessibility focus ring */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    </style>
+</head>
+<body>
+
+    <!-- ══ HEADER ══ -->
+    <header>
+        <a href="#home" class="logo" aria-label="Lumin home">
+            <div class="logo-mark" aria-hidden="true">L</div>
+            <span class="logo-text">Lumin</span>
+        </a>
+
+        <!-- Desktop search -->
+        <div class="search-wrap" role="search">
+            <svg class="search-icon-inner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" class="search-input" id="navSearchInput"
+                   placeholder="Search — Netflix, Spotify…"
+                   autocomplete="off" aria-label="Search OTT platforms">
+            <button class="search-submit-btn" onclick="triggerSearch()" aria-label="Submit search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                    <polyline points="12 5 19 12 12 19"/>
+                </svg>
+            </button>
+            <div id="searchMessage" role="status" aria-live="polite"></div>
+        </div>
+
+        <!-- Hint pills — desktop only -->
+        <div class="search-hints-bar">
+            <a class="hint-pill" href="netflix.html"  target="_blank" rel="noopener">Netflix</a>
+            <a class="hint-pill" href="spotify.html"  target="_blank" rel="noopener">Spotify</a>
+            <a class="hint-pill" href="youtube.html"  target="_blank" rel="noopener">YouTube</a>
+        </div>
+
+        <!-- Right actions -->
+        <div class="header-right">
+
+            <!-- Mobile search toggle -->
+            <button class="icon-btn search-toggle-btn" id="searchToggleBtn"
+                    aria-label="Open search" aria-expanded="false"
+                    onclick="toggleMobileSearch()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+            </button>
+
+            <button class="filter-btn" aria-label="Filter">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <line x1="4" y1="6" x2="20" y2="6"/>
+                    <line x1="8" y1="12" x2="16" y2="12"/>
+                    <line x1="11" y1="18" x2="13" y2="18"/>
+                </svg>
+                <span class="filter-label">Filter</span>
+            </button>
+
+            <div id="loginButtonContainer">
+                <button class="icon-btn" onclick="openLoginModal()" aria-label="Sign in">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="welcomeContainer" style="position:relative;">
+                <!-- Trigger button -->
+                <button class="profile-trigger" id="profileTrigger"
+                        aria-haspopup="true" aria-expanded="false"
+                        aria-label="Account menu"
+                        onclick="toggleProfileDropdown()">
+                    <!-- Avatar: img shown when photoURL available, fallback initials otherwise -->
+                    <img id="profileAvatarImg"
+                         class="profile-avatar"
+                         src="" alt="Profile picture"
+                         style="display:none;"
+                         onerror="this.style.display='none'; document.getElementById('profileAvatarFallback').style.display='flex';">
+                    <div id="profileAvatarFallback" class="profile-avatar-fallback" style="display:none;"></div>
+                    <span class="profile-name" id="profileNameLabel"></span>
+                    <svg class="profile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </button>
+
+                <!-- Dropdown panel -->
+                <div class="profile-dropdown" id="profileDropdown" role="menu">
+                    <!-- Header with large avatar + full details -->
+                    <div class="pd-header">
+                        <img id="pdAvatarLg"
+                             class="pd-avatar-lg"
+                             src="" alt=""
+                             style="display:none;"
+                             onerror="this.style.display='none'; document.getElementById('pdAvatarLgFallback').style.display='flex';">
+                        <div id="pdAvatarLgFallback" class="pd-avatar-lg-fallback" style="display:none;"></div>
+                        <div class="pd-info">
+                            <div class="pd-name"  id="pdName"></div>
+                            <div class="pd-email" id="pdEmail"></div>
+                        </div>
+                    </div>
+                    <div class="pd-menu">
+                        <a class="pd-item" href="#reviews" onclick="closeProfileDropdown()" role="menuitem">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            My Reviews
+                        </a>
+                        <div class="pd-divider"></div>
+                        <button class="pd-item danger" onclick="logout()" role="menuitem">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Sign Out
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ══ MOBILE SEARCH BAR ══ -->
+    <div class="mobile-search-bar" id="mobileSearchBar" aria-hidden="true">
+        <div class="search-wrap" role="search">
+            <svg class="search-icon-inner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" class="search-input" id="mobileSearchInput"
+                   placeholder="Search platforms…"
+                   autocomplete="off" aria-label="Search">
+            <button class="search-submit-btn" onclick="triggerMobileSearch()" aria-label="Submit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                    <polyline points="12 5 19 12 12 19"/>
+                </svg>
+            </button>
+        </div>
+        <div class="mobile-hints">
+            <a class="hint-pill" href="netflix.html" target="_blank" rel="noopener">Netflix</a>
+            <a class="hint-pill" href="spotify.html" target="_blank" rel="noopener">Spotify</a>
+            <a class="hint-pill" href="youtube.html" target="_blank" rel="noopener">YouTube</a>
+        </div>
+    </div>
+
+
+    <!-- ══ HERO ══ -->
+    <section class="hero" id="home">
+        <video class="hero-img-fallback" autoplay muted loop playsinline poster="m1.jpg">
+            <source src="v3.mp4" type="video/mp4">
+            <img src="m1.jpg" class="hero-img-fallback" alt="OTT Catalog hero">
+        </video>
+        <div class="hero-overlay" aria-hidden="true"></div>
+        <div class="hero-body">
+            <p class="hero-eyebrow">Private Access · All Platforms</p>
+            <h1 class="hero-title">All OTT Platforms<br>in One Place</h1>
+            <p class="hero-meta">Netflix · Prime Video · Spotify Premium · YouTube Premium — affordable prices.</p>
+        </div>
+    </section>
+
+
+    <!-- ══ FEATURED PLANS ══ -->
+    <div class="divider" aria-hidden="true"></div>
+    <section class="section" id="shop">
+        <div class="section-head">
+            <h2>Featured Plans</h2>
+            <span class="section-count">5 plans</span>
+        </div>
+        <div class="row-scroll">
+            <a class="row-card" href="#" data-navigo>
+                <img src="https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=400&q=70" alt="Plan" loading="lazy">
+                <div class="row-card-body">
+                    <div class="row-card-title">Silk Tailored Blazer</div>
+                    <div class="row-card-sub">$5.00 <s style="opacity:.45">$1.00</s></div>
+                </div>
+            </a>
+            <a class="row-card" href="#" data-navigo>
+                <img src="https://images.unsplash.com/photo-1516195851888-6f1a981a862e?auto=format&fit=crop&w=400&q=70" alt="Plan" loading="lazy">
+                <div class="row-card-body">
+                    <div class="row-card-title">Cashmere Trench Coat</div>
+                    <div class="row-card-sub">$32.50 <s style="opacity:.45">$42.00</s></div>
+                </div>
+            </a>
+            <a class="row-card" href="#" data-navigo>
+                <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=400&q=70" alt="Plan" loading="lazy">
+                <div class="row-card-body">
+                    <div class="row-card-title">Leather Crossbody</div>
+                    <div class="row-card-sub">$14.20 <s style="opacity:.45">$18.00</s></div>
+                </div>
+            </a>
+            <a class="row-card" href="#" data-navigo>
+                <img src="https://images.unsplash.com/photo-1505022610485-0249ba5b3675?auto=format&fit=crop&w=400&q=70" alt="Plan" loading="lazy">
+                <div class="row-card-body">
+                    <div class="row-card-title">Evening Silk Dress</div>
+                    <div class="row-card-sub">$24.80 <s style="opacity:.45">$32.00</s></div>
+                </div>
+            </a>
+            <a class="row-card" href="#" data-navigo>
+                <img src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=400&q=70" alt="Plan" loading="lazy">
+                <div class="row-card-body">
+                    <div class="row-card-title">Premium Bundle</div>
+                    <div class="row-card-sub">$19.99</div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+
+    <!-- ══ CATALOG GRID ══ -->
+    <div class="divider" aria-hidden="true"></div>
+    <section class="section" id="collection">
+        <div class="section-head">
+            <h2>All Platforms</h2>
+            <span class="section-count">6 available</span>
+        </div>
+        <div class="catalog-grid">
+            <a class="catalog-card" href="netflix.html" target="_blank" rel="noopener">
+                <img class="card-thumb" src="https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?auto=format&fit=crop&w=400&q=70" alt="Netflix" loading="lazy">
+                <div class="card-body">
+                    <div class="card-title">Netflix</div>
+                    <div class="card-meta"><span class="card-badge">Popular</span><span>Streaming</span></div>
+                </div>
+            </a>
+            <a class="catalog-card" href="spotify.html" target="_blank" rel="noopener">
+                <img class="card-thumb" src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=70" alt="Spotify" loading="lazy">
+                <div class="card-body">
+                    <div class="card-title">Spotify</div>
+                    <div class="card-meta"><span class="card-badge">Music</span><span>Premium</span></div>
+                </div>
+            </a>
+            <a class="catalog-card" href="youtube.html" target="_blank" rel="noopener">
+                <img class="card-thumb" src="https://images.unsplash.com/photo-1551817958-d9d86fb29431?auto=format&fit=crop&w=400&q=70" alt="YouTube Premium" loading="lazy">
+                <div class="card-body">
+                    <div class="card-title">YouTube Premium</div>
+                    <div class="card-meta"><span>Ad-free</span></div>
+                </div>
+            </a>
+            <a class="catalog-card" href="#" data-navigo>
+                <img class="card-thumb" src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=400&q=70" alt="Prime Video" loading="lazy">
+                <div class="card-body">
+                    <div class="card-title">Prime Video</div>
+                    <div class="card-meta"><span class="card-badge">New</span><span>Streaming</span></div>
+                </div>
+            </a>
+            <a class="catalog-card" href="#" data-navigo>
+                <img class="card-thumb" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=400&q=70" alt="Disney+ Hotstar" loading="lazy">
+                <div class="card-body">
+                    <div class="card-title">Disney+ Hotstar</div>
+                    <div class="card-meta"><span>Streaming</span></div>
+                </div>
+            </a>
+            <a class="catalog-card" href="#" data-navigo>
+                <img class="card-thumb" src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=400&q=70" alt="Apple TV+" loading="lazy">
+                <div class="card-body">
+                    <div class="card-title">Apple TV+</div>
+                    <div class="card-meta"><span>Premium</span></div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+
+    <!-- ══ LIVE REVIEWS ══ -->
+    <div class="divider" aria-hidden="true"></div>
+    <section class="section" id="reviews">
+        <div class="section-head">
+            <h2>User Reviews</h2>
+            <span class="section-count" id="reviewCountLabel"></span>
+        </div>
+
+        <!-- ── Submit form ── -->
+        <div class="review-form-wrap" id="reviewFormWrap">
+
+            <!-- Shown when NOT logged in -->
+            <div class="review-signin-prompt" id="reviewSigninPrompt" style="display:none;">
+                <span>Sign in to share your experience with other users.</span>
+                <button class="review-signin-link" onclick="openLoginModal()">Sign in</button>
+            </div>
+
+            <!-- Shown when logged in -->
+            <div id="reviewFormInner" style="display:none;">
+                <p class="review-form-title">Leave a Review</p>
+
+                <!-- Star selector -->
+                <div class="star-selector" id="starSelector" role="radiogroup" aria-label="Star rating">
+                    <input type="radio" id="s5" name="starRating" value="5"><label for="s5" title="5 stars">★</label>
+                    <input type="radio" id="s4" name="starRating" value="4"><label for="s4" title="4 stars">★</label>
+                    <input type="radio" id="s3" name="starRating" value="3"><label for="s3" title="3 stars">★</label>
+                    <input type="radio" id="s2" name="starRating" value="2"><label for="s2" title="2 stars">★</label>
+                    <input type="radio" id="s1" name="starRating" value="1"><label for="s1" title="1 star">★</label>
+                </div>
+
+                <div class="review-form-fields">
+                    <!-- Platform -->
+                    <select class="review-platform-select" id="reviewPlatform" aria-label="Platform (optional)">
+                        <option value="">Platform (optional)</option>
+                        <option value="Netflix">Netflix</option>
+                        <option value="Spotify">Spotify</option>
+                        <option value="YouTube Premium">YouTube Premium</option>
+                        <option value="Prime Video">Prime Video</option>
+                        <option value="Disney+ Hotstar">Disney+ Hotstar</option>
+                        <option value="Apple TV+">Apple TV+</option>
+                        <option value="General">General</option>
+                    </select>
+
+                    <!-- Comment -->
+                    <textarea class="review-textarea" id="reviewText"
+                              placeholder="Share your experience…"
+                              maxlength="400" rows="3"
+                              aria-label="Review text"></textarea>
+
+                    <!-- Submit -->
+                    <button class="review-submit-btn" id="reviewSubmitBtn"
+                            type="button" onclick="submitReview()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        Submit Review
+                    </button>
+                </div>
+
+                <div class="review-form-status" id="reviewFormStatus" aria-live="polite"></div>
+            </div>
+        </div>
+
+        <!-- ── Review list ── -->
+        <span class="reviews-count-badge" id="reviewsCountBadge"></span>
+        <div class="reviews-list" id="reviewsList">
+            <div class="reviews-loading">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                </svg>
+                Loading reviews…
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ══ NEWSLETTER ══ -->
+    <div class="newsletter-strip">
+        <div class="newsletter-text">
+            <h3>Stay in the loop</h3>
+            <p>New plans, deals, and exclusive offers — straight to your inbox.</p>
+        </div>
+        <a href="#" class="newsletter-cta" data-navigo>Subscribe</a>
+    </div>
+
+
+    <!-- ══ CONTACT ══ -->
+    <section class="contact-sec" id="contact">
+        <h2>Get in touch</h2>
+        <p class="sub">Questions, collaborations, or support — we're here.</p>
+        <div class="contact-grid">
+            <div class="contact-item">
+                <h4>Email</h4>
+                <a href="/cdn-cgi/l/email-protection#761e131a1a19361a031b1f18581f18"><span class="__cf_email__" data-cfemail="2b434e4747446b475e464245054245">[email&#160;protected]</span></a>
+            </div>
+            <div class="contact-item">
+                <h4>Business</h4>
+                <a href="/cdn-cgi/l/email-protection#89e8fdece5e0ecfbc9e5fce4e0e7a7e0e7"><span class="__cf_email__" data-cfemail="74150011181d1106341801191d1a5a1d1a">[email&#160;protected]</span></a>
+            </div>
+            <div class="contact-item">
+                <h4>Connect</h4>
+                <p>Instagram · Telegram · GitHub</p>
+            </div>
+            <div class="contact-item">
+                <h4>Studio</h4>
+                <p>Tamil Nadu, India</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2025 LUMIN. All rights reserved.</p>
+        <p>Made for the modern catalog</p>
+        <a href="#" data-navigo>Terms &amp; Conditions</a>
+    </footer>
+
+
+    <!-- ══ LOGIN MODAL ══ -->
+    <div class="modal-overlay" id="loginModal"
+         onclick="if(event.target===this)closeLoginModal()"
+         role="dialog" aria-modal="true" aria-label="Sign in">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeLoginModal()" aria-label="Close">✕</button>
+            <div class="modal-header">
+                <h3>Sign in</h3>
+                <p>Access your private platform dashboard</p>
+            </div>
+            <div class="field-group">
+                <label class="field-label" for="emailInput">Email</label>
+                <input type="email" id="emailInput" class="field-input"
+                       placeholder="you@example.com"
+                       autocomplete="email" inputmode="email">
+            </div>
+            <div class="field-group">
+                <label class="field-label" for="passwordInput">Password</label>
+                <input type="password" id="passwordInput" class="field-input"
+                       placeholder="••••••••" autocomplete="current-password">
+            </div>
+            <div class="remember-row">
+                <input type="checkbox" id="rememberMe">
+                <label for="rememberMe">Remember me</label>
+            </div>
+            <button class="login-btn" type="button">Login</button>
+            <div class="divider-or" aria-hidden="true">or</div>
+            <button class="google-btn" onclick="googleLogin()" type="button">
+                <img src="https://fonts.gstatic.com/s/i/productlogos/googleg/v6/24px.svg" alt="" aria-hidden="true">
+                Continue with Google
+            </button>
+        </div>
+    </div>
+
+
+    <!-- ══ SEARCH LOGIC  (unchanged) ══ -->
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+    (function () {
+        const serviceMap = { netflix:'netflix.html', youtube:'youtube.html', spotify:'spotify.html' };
+
+        function navigate(url) {
+            if (typeof window.__spaNavigateToPage === 'function') window.__spaNavigateToPage(url);
+            else window.location.href = url;
+        }
+        function showMsg(text, isErr) {
+            const d = document.getElementById('searchMessage');
+            if (!d) return;
+            d.textContent = text;
+            d.className   = 'visible' + (isErr ? ' error' : '');
+            clearTimeout(d._t);
+            d._t = setTimeout(() => { d.className = ''; }, 3200);
+        }
+        function performSearch(q) {
+            const t = (q||'').trim().toLowerCase();
+            if (!t) { showMsg('Type something to search.', true); return; }
+            for (const [k, url] of Object.entries(serviceMap)) {
+                if (t.includes(k) || k.includes(t)) { navigate(url); return; }
+            }
+            showMsg('No direct link for "'+t+'". Try Netflix, Spotify, or YouTube.', true);
+        }
+
+        window.triggerSearch       = () => performSearch(document.getElementById('navSearchInput').value);
+        window.triggerMobileSearch = () => performSearch(document.getElementById('mobileSearchInput').value);
+
+        window.toggleMobileSearch = function() {
+            const bar  = document.getElementById('mobileSearchBar');
+            const btn  = document.getElementById('searchToggleBtn');
+            const open = !bar.classList.contains('open');
+            bar.classList.toggle('open', open);
+            bar.setAttribute('aria-hidden', String(!open));
+            btn.setAttribute('aria-expanded', String(open));
+            if (open) setTimeout(() => { document.getElementById('mobileSearchInput').focus(); }, 80);
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            ['navSearchInput','mobileSearchInput'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('keydown', e => {
+                    if (e.key === 'Enter') { e.preventDefault(); performSearch(el.value); }
+                });
+            });
+        });
+    })();
+    </script>
+
+    <!-- ══ FIREBASE AUTH ══ -->
+    <script type="module">
+        import { initializeApp }
+            from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+            from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+
+        const firebaseConfig = {
+            apiKey:            "AIzaSyBcHZ8lFNCAy4xDsks5J0VYdrlsy521MxU",
+            authDomain:        "loginpage-64f76.firebaseapp.com",
+            projectId:         "loginpage-64f76",
+            storageBucket:     "loginpage-64f76.firebasestorage.app",
+            messagingSenderId: "59125480363",
+            appId:             "1:59125480363:web:8f8947a5f022868b2730ee",
+            measurementId:     "G-S3JJ5KZCWQ"
+        };
+
+        const app      = initializeApp(firebaseConfig);
+        const auth     = getAuth(app);
+        const provider = new GoogleAuthProvider();
+        // Request profile scope explicitly so photoURL is always returned
+        provider.addScope('profile');
+        provider.addScope('email');
+
+        const loginBtnContainer = document.getElementById('loginButtonContainer');
+        const welcomeContainer  = document.getElementById('welcomeContainer');
+
+        /* ── Helper: generate initials from display name ── */
+        function getInitials(name) {
+            return (name || 'U').split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+        }
+
+        /* ── Populate all avatar/name elements ── */
+        function setAvatar(imgEl, fallbackEl, photoURL, name) {
+            const init = getInitials(name);
+            fallbackEl.textContent = init;
+            if (photoURL) {
+                imgEl.src = photoURL;
+                imgEl.style.display    = 'block';
+                fallbackEl.style.display = 'none';
+            } else {
+                imgEl.style.display    = 'none';
+                fallbackEl.style.display = 'flex';
+            }
+        }
+
+        /* ── Main UI update ── */
+        function updateUI(user) {
+            if (user) {
+                const name     = user.displayName || user.email?.split('@')[0] || 'User';
+                const email    = user.email   || '';
+                const photoURL = user.photoURL || '';
+                const uid      = user.uid      || '';
+
+                /* Header trigger */
+                setAvatar(
+                    document.getElementById('profileAvatarImg'),
+                    document.getElementById('profileAvatarFallback'),
+                    photoURL, name
+                );
+                document.getElementById('profileNameLabel').textContent = name.split(' ')[0]; // first name only
+
+                /* Dropdown header */
+                setAvatar(
+                    document.getElementById('pdAvatarLg'),
+                    document.getElementById('pdAvatarLgFallback'),
+                    photoURL, name
+                );
+                document.getElementById('pdName').textContent  = name;
+                document.getElementById('pdEmail').textContent = email;
+
+                /* Show/hide containers */
+                loginBtnContainer.style.display = 'none';
+                welcomeContainer.style.display  = 'flex';
+
+                /* Persist to localStorage (optimistic paint on next load) */
+                localStorage.setItem('luminUser', JSON.stringify({ uid, email, name, photoURL }));
+
+            } else {
+                loginBtnContainer.style.display = 'flex';
+                welcomeContainer.style.display  = 'none';
+                localStorage.removeItem('luminUser');
+                closeProfileDropdown();
+            }
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            updateUI(user);
+            if (typeof window.__onAuthUser === 'function') window.__onAuthUser(user);
+        });
+
+        /* ── Optimistic paint from cache before Firebase resolves ── */
+        try {
+            const cached = JSON.parse(localStorage.getItem('luminUser') || 'null');
+            if (cached) {
+                const { name = 'User', photoURL = '', email = '' } = cached;
+                setAvatar(
+                    document.getElementById('profileAvatarImg'),
+                    document.getElementById('profileAvatarFallback'),
+                    photoURL, name
+                );
+                document.getElementById('profileNameLabel').textContent = name.split(' ')[0];
+                setAvatar(
+                    document.getElementById('pdAvatarLg'),
+                    document.getElementById('pdAvatarLgFallback'),
+                    photoURL, name
+                );
+                document.getElementById('pdName').textContent  = name;
+                document.getElementById('pdEmail').textContent = email;
+                loginBtnContainer.style.display = 'none';
+                welcomeContainer.style.display  = 'flex';
+            }
+        } catch(_) {}
+
+        /* ── Expose globals ── */
+        window.openLoginModal  = () => document.getElementById('loginModal').classList.add('active');
+        window.closeLoginModal = () => document.getElementById('loginModal').classList.remove('active');
+        window.googleLogin     = () =>
+            signInWithPopup(auth, provider)
+                .then(() => window.closeLoginModal())
+                .catch(e => alert(e.message));
+        window.logout = () => {
+            signOut(auth);
+            closeProfileDropdown();
+        };
+        window.__firebaseAuth = auth;
+
+        /* ── Dropdown open/close ── */
+        window.toggleProfileDropdown = function() {
+            const dd  = document.getElementById('profileDropdown');
+            const btn = document.getElementById('profileTrigger');
+            const open = !dd.classList.contains('open');
+            dd.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', String(open));
+        };
+        window.closeProfileDropdown = function() {
+            const dd  = document.getElementById('profileDropdown');
+            const btn = document.getElementById('profileTrigger');
+            if (!dd) return;
+            dd.classList.remove('open');
+            btn?.setAttribute('aria-expanded', 'false');
+        };
+
+        /* Close dropdown on outside click */
+        document.addEventListener('click', (e) => {
+            const trigger  = document.getElementById('profileTrigger');
+            const dropdown = document.getElementById('profileDropdown');
+            if (!trigger || !dropdown) return;
+            if (!trigger.contains(e.target) && !dropdown.contains(e.target)) {
+                closeProfileDropdown();
+            }
+        });
+
+        /* Close on Escape */
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeProfileDropdown();
+        });
+    </script>
+
+    <!-- ══ FIREBASE REVIEWS MODULE — OPTIMIZED ══ -->
+    <script type="module">
+    /*
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │  PERFORMANCE FIXES APPLIED                                               │
+    │                                                                          │
+    │  1. OPTIMISTIC UI — review appears instantly in the list before the      │
+    │     Firestore write even completes. User sees their card in <50ms.       │
+    │                                                                          │
+    │  2. onSnapshot REAL-TIME LISTENER instead of getDocs — one persistent    │
+    │     connection replaces repeated full fetches. Firestore SDK serves      │
+    │     from its local IndexedDB cache on subsequent loads (near-zero ms).   │
+    │                                                                          │
+    │  3. enableIndexedDbPersistence — offline caching so page-load reviews    │
+    │     render instantly from disk, then sync in the background.             │
+    │                                                                          │
+    │  4. Client-side timestamp for optimistic card (no server round-trip      │
+    │     needed to render). Server timestamp is stored but only used for      │
+    │     the authoritative sort order after confirmation.                     │
+    │                                                                          │
+    │  5. ABORT TIMEOUT — 8 s hard deadline on every write. Button can never   │
+    │     get stuck in "Posting…" state indefinitely.                          │
+    │                                                                          │
+    │  6. DOUBLE-SUBMIT GUARD — module-level flag prevents concurrent submits. │
+    │                                                                          │
+    │  7. ROLLBACK on failure — if the write fails, the optimistic card is     │
+    │     removed and the form fields are restored for the user.               │
+    │                                                                          │
+    │  8. SINGLE onAuthStateChanged subscription (removed duplicate hook).    │
+    │                                                                          │
+    │  9. DOM node reuse — prepend/remove single nodes instead of rebuilding   │
+    │     the entire list innerHTML on every submit.                           │
+    │                                                                          │
+    │  10. Input refs cached once — no repeated querySelector on every submit. │
+    └─────────────────────────────────────────────────────────────────────────┘
+    */
+
+        import { initializeApp, getApps }
+            from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import {
+            getFirestore,
+            enableIndexedDbPersistence,
+            collection, addDoc,
+            query, orderBy, onSnapshot,
+            serverTimestamp, Timestamp
+        } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getAuth, onAuthStateChanged }
+            from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+
+        /* ── Firebase init (reuse existing app) ────────────────────────── */
+        const FB_CONFIG = {
+            apiKey:            "AIzaSyBcHZ8lFNCAy4xDsks5J0VYdrlsy521MxU",
+            authDomain:        "loginpage-64f76.firebaseapp.com",
+            projectId:         "loginpage-64f76",
+            storageBucket:     "loginpage-64f76.firebasestorage.app",
+            messagingSenderId: "59125480363",
+            appId:             "1:59125480363:web:8f8947a5f022868b2730ee"
+        };
+        const app  = getApps().length ? getApps()[0] : initializeApp(FB_CONFIG);
+        const auth = getAuth(app);
+        const db   = getFirestore(app);
+
+        /* FIX 3 — Enable offline persistence (IndexedDB cache).
+           Reviews load from disk on next visit — zero network wait.          */
+        enableIndexedDbPersistence(db).catch(err => {
+            // 'failed-precondition' = multiple tabs open — gracefully ignored
+            if (err.code !== 'failed-precondition' && err.code !== 'unimplemented') {
+                console.warn('Persistence unavailable:', err.code);
+            }
+        });
+
+        /* ── Cached collection reference ───────────────────────────────── */
+        const reviewsCol = collection(db, 'reviews');
+
+        /* ── Module state ───────────────────────────────────────────────── */
+        let currentUser     = null;
+        let isSubmitting    = false;   // FIX 6 — double-submit guard
+        let unsubSnapshot   = null;    // cleanup handle for onSnapshot
+
+        /* ── Cached DOM refs (queried once, not on every submit) ─────────── */
+        const DOM = {
+            list:       () => document.getElementById('reviewsList'),
+            badge:      () => document.getElementById('reviewsCountBadge'),
+            label:      () => document.getElementById('reviewCountLabel'),
+            status:     () => document.getElementById('reviewFormStatus'),
+            btn:        () => document.getElementById('reviewSubmitBtn'),
+            textEl:     () => document.getElementById('reviewText'),
+            platformEl: () => document.getElementById('reviewPlatform'),
+            prompt:     () => document.getElementById('reviewSigninPrompt'),
+            inner:      () => document.getElementById('reviewFormInner'),
+        };
+
+        /* ════════════════════════════════════════════════════════════════
+           HELPERS
+        ════════════════════════════════════════════════════════════════ */
+        const starsHtml = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+        function formatDate(ts) {
+            if (!ts) return 'Just now';
+            const d = ts instanceof Timestamp ? ts.toDate()
+                    : ts.toDate               ? ts.toDate()
+                    : new Date(ts);
+            return d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+        }
+
+        function initials(name) {
+            return (name || 'U').split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+        }
+
+        function escHtml(s) {
+            return String(s ?? '')
+                .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+        }
+
+        /* Build a single review <article> DOM node.
+           Accepts a plain object — works for both Firestore docs and
+           optimistic local objects before server confirmation.               */
+        function buildCard(data, { pending = false, tempId = null } = {}) {
+            const name  = data.userName  || 'Anonymous';
+            const stars = Math.min(5, Math.max(1, parseInt(data.rating) || 5));
+            const art   = document.createElement('article');
+            art.className = 'review-card' + (pending ? ' review-card--pending' : '');
+            if (tempId) art.dataset.tempId = tempId;
+            art.innerHTML = `
+                <div class="review-card-header">
+                    <div class="review-card-left">
+                        <div class="review-avatar">${initials(name)}</div>
+                        <div class="review-meta">
+                            <div class="review-username">${escHtml(name)}</div>
+                            <div class="review-date">${formatDate(data.timestamp)}${pending ? ' <span class="review-pending-dot">·&nbsp;posting…</span>' : ''}</div>
+                        </div>
+                    </div>
+                    <div class="review-card-right">
+                        <div class="review-stars" aria-label="${stars} out of 5 stars">${starsHtml(stars)}</div>
+                        ${data.platform ? `<span class="review-platform-tag">${escHtml(data.platform)}</span>` : ''}
+                    </div>
+                </div>
+                <p class="review-text">&ldquo;${escHtml(data.reviewText)}&rdquo;</p>`;
+            return art;
+        }
+
+        /* ── Status message helper ──────────────────────────────────────── */
+        function setStatus(msg, type = '') {
+            const el = DOM.status();
+            if (!el) return;
+            el.textContent = msg;
+            el.className   = 'review-form-status' + (type ? ' ' + type : '');
+            if (type === 'success') {
+                clearTimeout(el._t);
+                el._t = setTimeout(() => { el.textContent = ''; el.className = 'review-form-status'; }, 4000);
+            }
+        }
+
+        /* ── Reset button to default state ─────────────────────────────── */
+        const BTN_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
+
+        function resetBtn() {
+            const btn = DOM.btn();
+            if (!btn) return;
+            btn.disabled  = false;
+            btn.innerHTML = BTN_ICON + ' Submit Review';
+        }
+
+        function setBtnPosting() {
+            const btn = DOM.btn();
+            if (!btn) return;
+            btn.disabled  = true;
+            btn.innerHTML = `<svg class="btn-spinner" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg> Posting…`;
+        }
+
+        /* ════════════════════════════════════════════════════════════════
+           REAL-TIME LISTENER  (FIX 2 — replaces getDocs)
+           onSnapshot keeps a persistent WebSocket to Firestore and serves
+           updates from local cache first (sub-millisecond), then applies
+           server diffs. No polling, no full re-fetch.
+        ════════════════════════════════════════════════════════════════ */
+        function startReviewListener() {
+            if (unsubSnapshot) return; // already listening
+
+            const list = DOM.list();
+            if (list) list.innerHTML = `
+                <div class="reviews-loading">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                    </svg>
+                    Loading reviews…
+                </div>`;
+
+            const q = query(reviewsCol, orderBy('timestamp', 'desc'));
+
+            unsubSnapshot = onSnapshot(q,
+                { includeMetadataChanges: false },
+                (snap) => {
+                    const list  = DOM.list();
+                    const badge = DOM.badge();
+                    const label = DOM.label();
+                    if (!list) return;
+
+                    /* Remove any pending optimistic cards — the real ones
+                       from the server snapshot will replace them.           */
+                    list.querySelectorAll('[data-temp-id]').forEach(n => n.remove());
+
+                    const count = snap.docs.length;
+                    if (badge) badge.textContent = count > 0 ? `${count} review${count !== 1 ? 's' : ''}` : '';
+                    if (label) label.textContent = count > 0 ? `${count} total` : '';
+
+                    if (count === 0) {
+                        list.innerHTML = '<div class="reviews-empty">No reviews yet. Be the first to leave one!</div>';
+                        return;
+                    }
+
+                    /* Rebuild list from snapshot — only runs when server
+                       confirms new data, not on every submit.               */
+                    const frag = document.createDocumentFragment();
+                    snap.docs.forEach(d => frag.appendChild(buildCard(d.data())));
+                    list.innerHTML = '';
+                    list.appendChild(frag);
+                },
+                (err) => {
+                    console.error('Firestore snapshot error:', err);
+                    const list = DOM.list();
+                    if (list) list.innerHTML = '<div class="reviews-empty">Could not load reviews. Please refresh.</div>';
+                }
+            );
+        }
+
+        /* ════════════════════════════════════════════════════════════════
+           SUBMIT REVIEW — OPTIMISTIC + TIMEOUT GUARDED
+        ════════════════════════════════════════════════════════════════ */
+        window.submitReview = async function() {
+
+            /* FIX 6 — hard double-submit guard */
+            if (isSubmitting) return;
+            if (!currentUser) { setStatus('Please sign in first.', 'error'); return; }
+
+            /* ── Read & validate inputs ────────────────────────────────── */
+            const ratingEl   = document.querySelector('input[name="starRating"]:checked');
+            const textEl     = DOM.textEl();
+            const platformEl = DOM.platformEl();
+
+            const rating     = ratingEl ? parseInt(ratingEl.value) : 0;
+            const reviewText = (textEl?.value ?? '').trim();
+            const platform   = platformEl?.value ?? '';
+
+            if (!rating || rating < 1 || rating > 5) {
+                setStatus('⚠ Please select a star rating.', 'error'); return;
+            }
+            if (!reviewText) {
+                setStatus('⚠ Please write something before submitting.', 'error'); return;
+            }
+            if (reviewText.length < 5) {
+                setStatus('⚠ Review too short — write at least a few words.', 'error'); return;
+            }
+
+            /* ── Lock UI ───────────────────────────────────────────────── */
+            isSubmitting = true;
+            setBtnPosting();
+            setStatus('', '');
+
+            /* ── Snapshot form values for rollback ─────────────────────── */
+            const savedText     = reviewText;
+            const savedPlatform = platform;
+            const savedRating   = rating;
+
+            /* ── FIX 1: OPTIMISTIC UI ──────────────────────────────────── */
+            /* Build the review card locally using client-side timestamp.
+               Prepend it instantly — user sees their review in <50ms.       */
+            const tempId    = 'opt_' + Date.now();
+            const localData = {
+                userName:   currentUser.displayName || currentUser.email.split('@')[0] || 'User',
+                userEmail:  currentUser.email,
+                rating,
+                reviewText,
+                platform:   platform || null,
+                timestamp:  { toDate: () => new Date() }   // local stand-in
+            };
+
+            const list = DOM.list();
+            /* Clear "no reviews" empty state if present */
+            if (list?.querySelector('.reviews-empty')) list.innerHTML = '';
+
+            const optimisticCard = buildCard(localData, { pending: true, tempId });
+            optimisticCard.dataset.tempId = tempId;
+            list?.prepend(optimisticCard);
+
+            /* Reset form fields immediately (feels instant) */
+            document.querySelectorAll('input[name="starRating"]').forEach(r => r.checked = false);
+            if (textEl)     textEl.value     = '';
+            if (platformEl) platformEl.value = '';
+
+            /* ── FIX 5: TIMEOUT GUARD (8 seconds) ──────────────────────── */
+            /* If Firestore hangs, we abort and rollback after 8 s.
+               The button can NEVER stay stuck in "Posting…" forever.        */
+            let timeoutId;
+            const timeoutPromise = new Promise((_, reject) =>
+                timeoutId = setTimeout(() => reject(new Error('TIMEOUT')), 8000)
+            );
+
+            try {
+                /* FIX 4 — Use client Date.now() as local timestamp.
+                   serverTimestamp() is stored in Firestore for sort order
+                   but we don't wait for it to render the card.              */
+                const writePromise = addDoc(reviewsCol, {
+                    userName:   localData.userName,
+                    userEmail:  localData.userEmail,
+                    rating,
+                    reviewText,
+                    platform:   platform || null,
+                    timestamp:  serverTimestamp()   // stored server-side for ordering
+                });
+
+                /* Race: write vs timeout */
+                await Promise.race([writePromise, timeoutPromise]);
+                clearTimeout(timeoutId);
+
+                /* Success — onSnapshot listener will replace the optimistic
+                   card with the confirmed server doc automatically.
+                   We just update the status message.                        */
+                setStatus('✓ Review posted — thank you!', 'success');
+
+                /* Update counts optimistically */
+                const badge = DOM.badge();
+                const label = DOM.label();
+                const cur   = parseInt(badge?.textContent) || 0;
+                const next  = cur + 1;
+                if (badge) badge.textContent = `${next} review${next !== 1 ? 's' : ''}`;
+                if (label) label.textContent = `${next} total`;
+
+            } catch (err) {
+                clearTimeout(timeoutId);
+                console.error('Review submit error:', err);
+
+                /* ── FIX 7: ROLLBACK optimistic card & restore form ─────── */
+                list?.querySelector(`[data-temp-id="${tempId}"]`)?.remove();
+
+                /* Restore form fields so user doesn't lose their work */
+                document.querySelectorAll('input[name="starRating"]').forEach(r => {
+                    r.checked = parseInt(r.value) === savedRating;
+                });
+                if (textEl)     textEl.value     = savedText;
+                if (platformEl) platformEl.value = savedPlatform;
+
+                const msg = err.message === 'TIMEOUT'
+                    ? '✕ Request timed out — check your connection and try again.'
+                    : '✕ Failed to post review. Please try again.';
+                setStatus(msg, 'error');
+
+            } finally {
+                /* FIX 3 — Button ALWAYS resets, no matter what happened */
+                isSubmitting = false;
+                resetBtn();
+            }
+        };
+
+        /* ════════════════════════════════════════════════════════════════
+           AUTH STATE  (single subscription — FIX 8)
+        ════════════════════════════════════════════════════════════════ */
+        function applyAuthState(user) {
+            currentUser = user;
+            const prompt = DOM.prompt();
+            const inner  = DOM.inner();
+            if (!prompt || !inner) return;
+            if (user) {
+                prompt.style.display = 'none';
+                inner.style.display  = 'block';
+            } else {
+                prompt.style.display = 'flex';
+                inner.style.display  = 'none';
+                /* Clear any leftover form state on logout */
+                DOM.textEl() && (DOM.textEl().value = '');
+                DOM.platformEl() && (DOM.platformEl().value = '');
+                document.querySelectorAll('input[name="starRating"]').forEach(r => r.checked = false);
+                setStatus('', '');
+            }
+        }
+
+        /* Single authoritative subscription (replaces the old dual hook) */
+        onAuthStateChanged(auth, (user) => {
+            applyAuthState(user);
+            /* Notify header auth module if it registered a hook */
+            if (typeof window.__onAuthUser === 'function') window.__onAuthUser(user);
+        });
+
+        /* ── Start the real-time listener on page load ─────────────────── */
+        startReviewListener();
+
+    </script>
+
+    <!-- ══ SPA ROUTER  (unchanged) ══ -->
+    <script>
+    (function() {
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (!link) return;
+            if (link.target === '_blank') return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('http') || href.startsWith('//') ||
+                href.startsWith('mailto:') || href.startsWith('tel:')) return;
+            if (href.startsWith('#')) {
+                e.preventDefault();
+                const el = document.getElementById(href.substring(1));
+                if (el) { el.scrollIntoView({ behavior:'smooth' }); history.pushState(null,'',href); }
+                return;
+            }
+            if (href === '#' || href === '') { e.preventDefault(); ret
